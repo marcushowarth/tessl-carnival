@@ -18,6 +18,10 @@ export const palette = {
   snowFar: '#e4f3fb',
   ice: '#bfe6f6',
 
+  pine: '#2f7d4a',
+  pineDark: '#1f5e36',
+  pineLight: '#46a062',
+
   grass: '#a5c43a',
   grassDark: '#8aab2a',
   grassEdge: '#7a9a22',
@@ -59,4 +63,5 @@ export const palette = {
   pants: ['#2d3a6b', '#3b2a4f', '#5a4a3a'],
   bunting: [colors.stripeA, colors.accent, '#2b8ccc', colors.stripeB],
   balloons: [colors.stripeA, colors.accent, '#2b8ccc', colors.water, '#f59ac0'],
+  treeLights: [colors.stripeA, colors.accent, '#2b8ccc', '#f59ac0', '#ffffff'],
 } as const;

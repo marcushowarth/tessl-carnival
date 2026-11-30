@@ -48,7 +48,8 @@ export type PropKind =
   | 'planter'
   | 'balloons'
   | 'bunting-pole'
-  | 'billboard';
+  | 'billboard'
+  | 'christmas-tree';
 
 export interface Prop extends Rect {
   kind: PropKind;
@@ -147,6 +148,11 @@ export function layoutMidway(gameIds: readonly string[]): MidwayMap {
   add('planter', 9, 5);
   add('planter', 14, 5);
   add('balloons', 18, 5);
+  // Christmas trees at the ends of the cross path, and either side of the avenue.
+  add('christmas-tree', 2, 5);
+  add('christmas-tree', 7, 5);
+  add('christmas-tree', 16, 5);
+  add('christmas-tree', 21, 5);
 
   const booths: BoothSlot[] = [];
   for (let index = 0; index < rows * 2; index++) {
@@ -193,6 +199,8 @@ export function layoutMidway(gameIds: readonly string[]): MidwayMap {
   add('cart', 17, side + 4, 1, 1, 1);
   add('cart', 21, side + 4, 1, 1, 2);
   add('bench', 19, side + 5);
+  add('christmas-tree', 4, side + 4);
+  add('christmas-tree', 22, side + 3);
   // Each extra row of booths gets a little more scenery beside it.
   for (let band = 2; band < rows; band++) {
     const y = side + band * ROW_SPACING;
@@ -202,6 +210,8 @@ export function layoutMidway(gameIds: readonly string[]): MidwayMap {
     add('cart', 18, y + 1, 1, 1, band % CART_KINDS.length);
     add('planter', 21, y);
     add('bench', 20, y + 2);
+    add('christmas-tree', 1, y + 2);
+    add('christmas-tree', 22, y + 1);
   }
 
   // By the gate.
@@ -212,6 +222,8 @@ export function layoutMidway(gameIds: readonly string[]): MidwayMap {
   add('balloons', 22, entrance + 4);
   add('planter', 15, entrance);
   add('planter', 1, height - 2);
+  add('christmas-tree', 6, entrance + 2);
+  add('christmas-tree', 16, entrance + 2);
 
   return {
     width,
