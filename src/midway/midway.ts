@@ -12,6 +12,7 @@ import {
   drawField,
   drawGroundLayer,
   drawProp,
+  drawSnow,
   drawWalker,
   groundBounds,
   HORIZON,
@@ -24,6 +25,7 @@ import {
   type Floater,
   type GroundLayer,
 } from './render';
+import { createSnowflakes } from './snow';
 import {
   boothInReach,
   createVisitors,
@@ -106,6 +108,7 @@ export function startMidway(canvas: HTMLCanvasElement, options: MidwayOptions): 
     speed: 3 + Math.random() * 4,
   }));
   const floaters: Floater[] = [];
+  const snowflakes = createSnowflakes(140, Math.random);
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let nextFloater = 2;
   let inReach: BoothSlot | undefined;
@@ -377,6 +380,10 @@ export function startMidway(canvas: HTMLCanvasElement, options: MidwayOptions): 
     if (onScreen(archBounds(map))) faded(archBounds(map), Infinity, () => drawArch(ctx, map, t));
     drawBunting(ctx, map, t, visible);
     drawFloaters(ctx, floaters);
+
+    // Snow over everything, falling on screen whichever way the camera goes.
+    ctx.setTransform(k, 0, 0, k, 0, 0);
+    drawSnow(ctx, snowflakes, calm ? 0 : t, view.w, view.h);
 
     // The prompt over the booth in reach, at full resolution.
     if (inReach?.gameId) {

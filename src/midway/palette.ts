@@ -14,6 +14,10 @@ export const palette = {
   cloudShade: '#94d8f4',
   haze: '#5fc3b8',
 
+  snow: '#ffffff',
+  snowFar: '#e4f3fb',
+  ice: '#bfe6f6',
+
   grass: '#a5c43a',
   grassDark: '#8aab2a',
   grassEdge: '#7a9a22',
