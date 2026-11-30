@@ -1,6 +1,7 @@
 import { canvasFont, theme } from '../carnival';
 import bannerUrl from './aidevcon-banner.png';
 import { palette } from './palette';
+import { snowflakePosition, type Snowflake } from './snow';
 import {
   CART_KINDS,
   toScreen,
@@ -1730,6 +1731,38 @@ export function drawFloaters(ctx: Ctx, floaters: readonly Floater[]) {
     oval(ctx, f.x + sway - 1.8, f.y - 2.5, 1.4, 2, 'rgba(255,255,255,0.6)');
   }
   ctx.globalAlpha = 1;
+}
+
+/**
+ * Snow falling over the whole view, in view pixels, so the caller sets the
+ * transform for zoom but not the camera. Far flakes go in one path and near
+ * ones in another, so it stays three fills however much snow there is.
+ */
+export function drawSnow(ctx: Ctx, flakes: readonly Snowflake[], t: number, w: number, h: number) {
+  const layers = [
+    { near: false, color: palette.snowFar },
+    { near: true, color: palette.snow },
+  ];
+  for (const { near, color } of layers) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    for (const flake of flakes) {
+      if (flake.size >= 1.2 !== near) continue;
+      const p = snowflakePosition(flake, t, w, h);
+      ctx.moveTo(p.x + flake.size, p.y);
+      ctx.arc(p.x, p.y, flake.size, 0, Math.PI * 2);
+    }
+    ctx.fill();
+  }
+  // A glint of ice on the nearest flakes.
+  ctx.fillStyle = palette.ice;
+  ctx.beginPath();
+  for (const flake of flakes) {
+    if (flake.size < 1.6) continue;
+    const p = snowflakePosition(flake, t, w, h);
+    ctx.rect(p.x - flake.size * 0.5, p.y - flake.size * 0.5, flake.size * 0.5, flake.size * 0.5);
+  }
+  ctx.fill();
 }
 
 // ── Everything else ───────────────────────────────────────────────────────
