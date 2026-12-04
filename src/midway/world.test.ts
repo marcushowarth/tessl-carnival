@@ -14,6 +14,7 @@ import {
   toScreen,
   toTile,
   updateVisitor,
+  VISITOR_SPEEDS,
   walk,
 } from './world';
 
@@ -215,5 +216,57 @@ describe('visitors', () => {
       expect(isBlocked(map, Math.floor(visitor.x), Math.floor(visitor.y))).toBe(false);
       expect(visitor.stride).toBeGreaterThan(0);
     }
+  });
+
+  it('are ordinary people unless asked for', () => {
+    const map = layoutMidway(['water-cannon']);
+    const visitors = createVisitors(map, 3, seededRandom(4));
+    expect(visitors.map((v) => v.kind)).toEqual(['person', 'person', 'person']);
+  });
+
+  it('include Santas and reindeer that start on the paths', () => {
+    const map = layoutMidway(['water-cannon']);
+    const random = seededRandom(2);
+    const visitors = [
+      ...createVisitors(map, 2, random, 'santa'),
+      ...createVisitors(map, 3, random, 'reindeer'),
+    ];
+    expect(visitors.filter((v) => v.kind === 'santa')).toHaveLength(2);
+    expect(visitors.filter((v) => v.kind === 'reindeer')).toHaveLength(3);
+    for (const visitor of visitors) {
+      const tx = Math.floor(visitor.x);
+      const ty = Math.floor(visitor.y);
+      expect(map.ground[ty * map.width + tx]).toBe('path');
+      expect(isBlocked(map, tx, ty)).toBe(false);
+    }
+  });
+
+  it('let Santas and reindeer wander without walking through props or booths', () => {
+    const map = layoutMidway(['water-cannon', 'ring-toss', 'hook-a-duck']);
+    const random = seededRandom(3);
+    const visitors = [
+      ...createVisitors(map, 3, random, 'santa'),
+      ...createVisitors(map, 4, random, 'reindeer'),
+    ];
+    for (let i = 0; i < 1800; i++) {
+      for (const visitor of visitors) {
+        updateVisitor(map, visitor, 1 / 30, random);
+        expect(canStand(map, visitor.x, visitor.y, 0)).toBe(true);
+      }
+    }
+    for (const visitor of visitors) expect(visitor.stride).toBeGreaterThan(0);
+  });
+
+  it('trot reindeer faster than people, and Santa slower', () => {
+    const map = layoutMidway(['water-cannon']);
+    const step = (kind: 'person' | 'santa' | 'reindeer') => {
+      const [visitor] = createVisitors(map, 1, seededRandom(5), kind);
+      visitor.path = [{ x: visitor.x + 10, y: visitor.y }];
+      updateVisitor(map, visitor, 0.5, seededRandom(5));
+      return visitor.stride;
+    };
+    expect(step('reindeer')).toBeCloseTo(VISITOR_SPEEDS.reindeer * 0.5);
+    expect(step('reindeer')).toBeGreaterThan(step('person'));
+    expect(step('santa')).toBeLessThan(step('person'));
   });
 });
