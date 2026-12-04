@@ -1105,6 +1105,92 @@ function balloons(ctx: Ctx, prop: Prop, t: number) {
   }
 }
 
+/** A decorated Christmas tree: three tiers of pine, a star, and twinkling string lights. */
+function christmasTree(ctx: Ctx, prop: Prop, t: number) {
+  const c = at(prop.x + 0.5, prop.y + 0.5);
+  oval(ctx, c[0] + 3, c[1] + 1, 11, 4.5, palette.shadow);
+  box(
+    ctx,
+    prop.x + 0.44,
+    prop.y + 0.44,
+    0.12,
+    0.12,
+    0,
+    8,
+    palette.woodLight,
+    palette.wood,
+    palette.woodDark,
+  );
+  const tiers = [
+    { base: 6, top: 28, half: 13 },
+    { base: 20, top: 40, half: 10 },
+    { base: 32, top: 52, half: 7 },
+  ];
+  for (const tier of tiers) {
+    const [x, y] = c;
+    poly(
+      ctx,
+      [
+        [x, y - tier.top],
+        [x - tier.half, y - tier.base],
+        [x, y - tier.base + 2],
+      ],
+      palette.pine,
+    );
+    poly(
+      ctx,
+      [
+        [x, y - tier.top],
+        [x, y - tier.base + 2],
+        [x + tier.half, y - tier.base],
+      ],
+      palette.pineDark,
+    );
+    poly(
+      ctx,
+      [
+        [x, y - tier.top],
+        [x - tier.half * 0.35, y - tier.base - 3],
+        [x, y - tier.base - 1],
+      ],
+      palette.pineLight,
+    );
+  }
+  // A string of lights looping round each tier, twinkling one after another.
+  let bulb = 0;
+  for (const tier of tiers) {
+    const sag = tier.base + 3;
+    stroke(
+      ctx,
+      [
+        [c[0] - tier.half + 2, c[1] - sag],
+        [c[0], c[1] - sag + 3],
+        [c[0] + tier.half - 2, c[1] - sag],
+      ],
+      palette.pineDark,
+      0.6,
+    );
+    for (let i = 0; i < 4; i++) {
+      const s = (i + 0.5) / 4;
+      const bx = lerp(c[0] - tier.half + 2, c[0] + tier.half - 2, s);
+      const by = c[1] - sag + 3 * (1 - Math.abs(2 * s - 1));
+      const color = palette.treeLights[(bulb + prop.x + prop.y) % palette.treeLights.length];
+      const lit = Math.sin(t * 3 + bulb * 1.3 + prop.x) > -0.3;
+      if (lit) oval(ctx, bx, by, 2.4, 2.4, 'rgba(255,255,255,0.35)');
+      oval(ctx, bx, by, 1.3, 1.3, lit ? color : palette.pineDark);
+      bulb++;
+    }
+  }
+  const [sx, sy] = [c[0], c[1] - 54];
+  const star: Pt[] = [];
+  for (let i = 0; i < 10; i++) {
+    const r = i % 2 === 0 ? 4.5 : 2;
+    const a = -Math.PI / 2 + (i * Math.PI) / 5;
+    star.push([sx + Math.cos(a) * r, sy + Math.sin(a) * r]);
+  }
+  poly(ctx, star, palette.gold);
+}
+
 /** How high a billboard's sign stands, to the bottom of its board. */
 const BILLBOARD_HEIGHT = 40;
 
@@ -1573,6 +1659,7 @@ const PROP_HEIGHTS: Record<Prop['kind'], number> = {
   balloons: 52,
   'bunting-pole': 0,
   billboard: BILLBOARD_HEIGHT + 40,
+  'christmas-tree': 60,
 };
 
 /** Roughly the screen box a prop is drawn in. */
@@ -1807,6 +1894,8 @@ export function drawProp(ctx: Ctx, prop: Prop, t: number) {
       return buntingPole(ctx, prop);
     case 'billboard':
       return billboard(ctx, prop, t);
+    case 'christmas-tree':
+      return christmasTree(ctx, prop, t);
   }
 }
 

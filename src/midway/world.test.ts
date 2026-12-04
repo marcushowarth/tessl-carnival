@@ -83,6 +83,27 @@ describe('layoutMidway', () => {
     }
   });
 
+  it('puts Christmas trees on the grass beside the paths, and they block walking', () => {
+    for (const count of [1, 9]) {
+      const map = layoutMidway(Array.from({ length: count }, (_, i) => `game-${i}`));
+      const trees = map.props.filter((p) => p.kind === 'christmas-tree');
+      expect(trees.length).toBeGreaterThan(0);
+      for (const tree of trees) {
+        expect(map.ground[tree.y * map.width + tree.x]).toBe('grass');
+        expect(isBlocked(map, tree.x, tree.y)).toBe(true);
+        expect(canStand(map, tree.x + 0.5, tree.y + 0.5)).toBe(false);
+      }
+    }
+  });
+
+  it('decorates the extra rows of booths with more trees', () => {
+    const trees = (count: number) =>
+      layoutMidway(Array.from({ length: count }, (_, i) => `game-${i}`)).props.filter(
+        (p) => p.kind === 'christmas-tree',
+      ).length;
+    expect(trees(9)).toBeGreaterThan(trees(1));
+  });
+
   it('is the same on every visit', () => {
     expect(layoutMidway(['a'])).toEqual(layoutMidway(['a']));
   });
@@ -138,6 +159,21 @@ describe('walking', () => {
 });
 
 describe('findPath', () => {
+  it('goes round a Christmas tree rather than through it', () => {
+    const map = layoutMidway(['water-cannon']);
+    const tree = map.props.find((p) => p.kind === 'christmas-tree' && p.x === 7 && p.y === 5)!;
+    expect(tree).toBeDefined();
+    const path = findPath(map, { x: 6.5, y: 5.5 }, { x: 8.5, y: 5.5 });
+    expect(path).toBeDefined();
+    for (const step of path!) {
+      expect(Math.floor(step.x) === tree.x && Math.floor(step.y) === tree.y).toBe(false);
+    }
+
+    const walker = createWalker({ x: 6.5, y: 5.5 });
+    for (let i = 0; i < 60; i++) walk(map, walker, { x: 1, y: 0 }, 1 / 60);
+    expect(walker.x).toBeLessThan(tree.x);
+  });
+
   it('goes round booths rather than through them', () => {
     const map = layoutMidway(['water-cannon']);
     const booth = map.booths[0];
