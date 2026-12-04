@@ -22,6 +22,16 @@ export const palette = {
   pineDark: '#1f5e36',
   pineLight: '#46a062',
 
+  santaSuit: '#d62f3c',
+  santaSuitShade: '#a81f2c',
+  santaFur: '#fbf7ef',
+  santaBoots: '#2a1a14',
+  reindeer: '#9a6338',
+  reindeerShade: '#7a4a28',
+  reindeerBelly: '#d8b48a',
+  antler: '#e8d3a8',
+  reindeerNose: '#e8323c',
+
   grass: '#a5c43a',
   grassDark: '#8aab2a',
   grassEdge: '#7a9a22',

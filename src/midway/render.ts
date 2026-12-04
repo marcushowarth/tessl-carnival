@@ -10,6 +10,7 @@ import {
   type Point,
   type Prop,
   type Rect,
+  type Visitor,
   type Walker,
 } from './world';
 
@@ -1713,6 +1714,141 @@ export function drawWalker(ctx: Ctx, walker: Walker, look: Look, player = false,
     player,
     t,
   });
+}
+
+/** Santa: a red suit with white fur, a beard and a bobble hat. */
+function santa(
+  ctx: Ctx,
+  x: number,
+  y: number,
+  options: { swing: number; back: boolean; dir: number },
+) {
+  const { swing, back, dir } = options;
+  oval(ctx, x, y, 6, 2.2, palette.shadow);
+  for (const side of [-1, 1]) {
+    stroke(
+      ctx,
+      [
+        [x + side * 1.8, y - 8],
+        [x + side * (1.8 - swing * 1.6), y - 1.5],
+      ],
+      palette.santaSuit,
+      2.8,
+    );
+    oval(ctx, x + side * (1.8 - swing * 1.6), y - 1, 1.8, 1.2, palette.santaBoots);
+  }
+  // A round belly with a fur hem and a belt.
+  oval(ctx, x, y - 12, 5.5, 5.5, palette.santaSuit);
+  ctx.fillStyle = palette.santaFur;
+  ctx.fillRect(x - 5, y - 8.2, 10, 1.6);
+  ctx.fillStyle = palette.santaBoots;
+  ctx.fillRect(x - 5.4, y - 12.4, 10.8, 1.4);
+  if (!back) oval(ctx, x, y - 11.7, 1.2, 0.9, palette.gold);
+  for (const side of [-1, 1]) {
+    stroke(
+      ctx,
+      [
+        [x + side * 4.5, y - 15],
+        [x + side * (5.8 + swing * side), y - 9.5],
+      ],
+      palette.santaSuitShade,
+      2.2,
+    );
+    oval(ctx, x + side * (5.8 + swing * side), y - 9.2, 1.1, 1.1, palette.santaFur);
+  }
+  oval(ctx, x, y - 20.5, 4, 4, palette.skins[0]);
+  if (!back) {
+    oval(ctx, x, y - 18, 3.8, 3.2, palette.santaFur);
+    oval(ctx, x - 1.5 + dir, y - 21, 0.6, 0.7, palette.ink);
+    oval(ctx, x + 1.5 + dir, y - 21, 0.6, 0.7, palette.ink);
+  }
+  // The hat flops to one side, with a bobble on the end.
+  poly(
+    ctx,
+    [
+      [x - 4.3, y - 22.5],
+      [x + 4.3, y - 22.5],
+      [x - dir * 5, y - 28],
+    ],
+    palette.santaSuit,
+  );
+  ctx.fillStyle = palette.santaFur;
+  ctx.fillRect(x - 4.6, y - 23.4, 9.2, 1.8);
+  oval(ctx, x - dir * 5, y - 28, 1.6, 1.6, palette.santaFur);
+}
+
+/** A reindeer on four legs, with antlers and a bright red nose. */
+function reindeer(ctx: Ctx, x: number, y: number, options: { swing: number; dir: number }) {
+  const { swing, dir } = options;
+  oval(ctx, x, y, 8, 2.5, palette.shadow);
+  // The far legs, then the body, then the near legs.
+  for (const [lx, phase, color] of [
+    [-4, 1, palette.reindeerShade],
+    [4, -1, palette.reindeerShade],
+    [-3, -1, palette.reindeer],
+    [5, 1, palette.reindeer],
+  ] as const) {
+    stroke(
+      ctx,
+      [
+        [x + dir * lx, y - 8],
+        [x + dir * (lx + swing * phase * 1.4), y - 0.8],
+      ],
+      color,
+      1.8,
+    );
+  }
+  oval(ctx, x + dir * 0.5, y - 10, 7, 3.6, palette.reindeer);
+  oval(ctx, x + dir * 0.5, y - 8.6, 5, 1.8, palette.reindeerBelly);
+  // A tail at the back, and the neck and head at the front.
+  oval(ctx, x - dir * 6.5, y - 11.5, 1.5, 1.2, palette.reindeerBelly);
+  stroke(
+    ctx,
+    [
+      [x + dir * 5, y - 11],
+      [x + dir * 7, y - 16],
+    ],
+    palette.reindeer,
+    3.2,
+  );
+  oval(ctx, x + dir * 8, y - 17, 3.2, 2.4, palette.reindeer);
+  oval(ctx, x + dir * 10.6, y - 16.6, 1.3, 1.3, palette.reindeerNose);
+  oval(ctx, x + dir * 8.4, y - 17.8, 0.6, 0.7, palette.ink);
+  for (const ax of [6.5, 8.5]) {
+    stroke(
+      ctx,
+      [
+        [x + dir * ax, y - 19],
+        [x + dir * (ax - 1), y - 24],
+        [x + dir * (ax - 3), y - 25.5],
+      ],
+      palette.antler,
+      1.2,
+    );
+    stroke(
+      ctx,
+      [
+        [x + dir * (ax - 0.8), y - 22],
+        [x + dir * (ax + 1), y - 24],
+      ],
+      palette.antler,
+      1.2,
+    );
+  }
+}
+
+/** A visitor: a person, Santa or a reindeer. */
+export function drawVisitor(ctx: Ctx, visitor: Visitor) {
+  if (visitor.kind === 'person') {
+    drawWalker(ctx, visitor, visitorLook(visitor.look));
+    return;
+  }
+  const p = toScreen(visitor.x, visitor.y);
+  const swing = visitor.walking ? Math.sin(visitor.stride * Math.PI * 2.2) : 0;
+  const dir = visitor.flipped ? -1 : 1;
+  if (visitor.kind === 'santa')
+    santa(ctx, p.x, p.y, { swing, back: visitor.facing === 'back', dir });
+  else reindeer(ctx, p.x, p.y, { swing, dir });
 }
 
 // ── The gate ──────────────────────────────────────────────────────────────

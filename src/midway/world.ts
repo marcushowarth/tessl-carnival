@@ -11,6 +11,12 @@ export const TILE_H = 16;
 
 export const WALK_SPEED = 4.2;
 export const VISITOR_SPEED = 1.6;
+/** Santa takes his time; reindeer trot a little quicker than people. */
+export const VISITOR_SPEEDS: Record<VisitorKind, number> = {
+  person: VISITOR_SPEED,
+  santa: 1.3,
+  reindeer: 2.1,
+};
 export const WALKER_RADIUS = 0.3;
 /** How close, in tiles, the player must stand to a booth to play it. */
 export const BOOTH_REACH = 1.1;
@@ -481,7 +487,10 @@ export function pathToBooth(map: MidwayMap, from: Point, booth: BoothSlot): Poin
   return best;
 }
 
+export type VisitorKind = 'person' | 'santa' | 'reindeer';
+
 export interface Visitor extends Walker {
+  kind: VisitorKind;
   /** Seconds to wait before setting off again. */
   rest: number;
   look: number;
@@ -498,11 +507,21 @@ export function strollTiles(map: MidwayMap): Point[] {
   return tiles;
 }
 
-export function createVisitors(map: MidwayMap, count: number, random: () => number): Visitor[] {
+export function createVisitors(
+  map: MidwayMap,
+  count: number,
+  random: () => number,
+  kind: VisitorKind = 'person',
+): Visitor[] {
   const tiles = strollTiles(map);
   return Array.from({ length: count }, (_, look) => {
     const tile = tiles[Math.floor(random() * tiles.length)];
-    return { ...createWalker({ x: tile.x + 0.5, y: tile.y + 0.5 }), rest: random() * 3, look };
+    return {
+      ...createWalker({ x: tile.x + 0.5, y: tile.y + 0.5 }),
+      kind,
+      rest: random() * 3,
+      look,
+    };
   });
 }
 
@@ -515,7 +534,7 @@ export function updateVisitor(
   tiles = strollTiles(map),
 ) {
   if (visitor.path.length > 0) {
-    if (followPath(visitor, dt, VISITOR_SPEED)) visitor.rest = 1 + random() * 4;
+    if (followPath(visitor, dt, VISITOR_SPEEDS[visitor.kind])) visitor.rest = 1 + random() * 4;
     return;
   }
   visitor.walking = false;

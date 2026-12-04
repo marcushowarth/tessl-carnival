@@ -13,13 +13,13 @@ import {
   drawGroundLayer,
   drawProp,
   drawSnow,
+  drawVisitor,
   drawWalker,
   groundBounds,
   HORIZON,
   label,
   PLAYER_LOOK,
   propBounds,
-  visitorLook,
   type Box,
   type Cloud,
   type Floater,
@@ -100,7 +100,11 @@ export function startMidway(canvas: HTMLCanvasElement, options: MidwayOptions): 
     })),
   ];
   const strolls = strollTiles(map);
-  const visitors = createVisitors(map, 9, Math.random);
+  const visitors = [
+    ...createVisitors(map, 9, Math.random),
+    ...createVisitors(map, 2, Math.random, 'santa'),
+    ...createVisitors(map, 3, Math.random, 'reindeer'),
+  ];
   const clouds: Cloud[] = Array.from({ length: 9 }, (_, i) => ({
     x: i / 9 + Math.random() * 0.08,
     y: Math.random(),
@@ -347,7 +351,8 @@ export function startMidway(canvas: HTMLCanvasElement, options: MidwayOptions): 
       box.top < visible.bottom;
     const walkerBox = (w: Point): Box => {
       const p = toScreen(w.x, w.y);
-      return { left: p.x - 10, right: p.x + 10, top: p.y - 40, bottom: p.y + 4 };
+      // Wide enough for a reindeer's nose.
+      return { left: p.x - 14, right: p.x + 14, top: p.y - 40, bottom: p.y + 4 };
     };
 
     type Drawable = { depth: number; box: Box; draw: () => void };
@@ -355,7 +360,7 @@ export function startMidway(canvas: HTMLCanvasElement, options: MidwayOptions): 
       ...visitors.map((v) => ({
         depth: v.x + v.y,
         box: walkerBox(v),
-        draw: () => drawWalker(ctx, v, visitorLook(v.look)),
+        draw: () => drawVisitor(ctx, v),
       })),
       {
         depth: playerDepth,
